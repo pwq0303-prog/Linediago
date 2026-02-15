@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="ラブタイプ診断 相性チェック">
+    <title>ラブタイプ診断 相性チェック</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+```
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic', sans-serif;
+        background: linear-gradient(135deg, #FFE5B4 0%, #FFB6D9 50%, #E6B3FF 100%);
+        min-height: 100vh;
+        padding: 10px;
+        overflow-x: hidden;
+    }
+
+    .container {
+        max-width: 600px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+        text-align: center;
+        background: linear-gradient(135deg, #FF69B4, #FF1493, #C71585);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-size: 1.8em;
+        margin-bottom: 10px;
+        font-weight: bold;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 20px;
+        font-size: 0.9em;
+    }
+
+    .info-box {
+        background: linear-gradient(135deg, #FFF5F5 0%, #FFE5E5 100%);
+        padding: 15px;
+        border-radius: 10px;
+        border: 2px solid #FFB6D9;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .info-box p {
+        color: #FF1493;
+        font-size: 0.9em;
+        font-weight: bold;
+    }
+
+    .selector-box {
+        background: linear-gradient(135deg, #FFF5F5 0%, #FFE5E5 100%);
+        padding: 20px;
+        border-radius: 15px;
+        border: 2px solid #FFB6D9;
+        margin-bottom: 20px;
+    }
+
+    .selector-box h2 {
+        background: linear-gradient(135deg, #FF69B4, #FF1493);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 15px;
+        font-size: 1.3em;
+        text-align: center;
+        font-weight: bold;
+    }
+
+    .selector-label {
+        text-align: center;
+        color: #666;
+        margin-bottom: 12px;
+        font-size: 0.85em;
+    }
+
+    .love-monster-buttons {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .monster-btn {
+        padding: 15px;
+        border: 2px solid #ddd;
+        border-radius: 12px;
+        background: white;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+        touch-action: manipulation;
+    }
+
+    .monster-btn:active {
+        transform: scale(0.98);
+    }
+
+    .monster-btn.active {
+        background: linear-gradient(135deg, #FF69B4, #FF1493);
+        color: white;
+        border-color: #FF1493;
+    }
+
+    .monster-emoji {
+        font-size: 2.5em;
+        margin-bottom: 5px;
+    }
+
+    .monster-name {
+        font-size: 1em;
+        font-weight: bold;
+        margin-bottom: 3px;
+    }
+
+    .monster-desc {
+        font-size: 0.75em;
+        opacity: 0.8;
+    }
+
+    .all-monsters-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+    }
+
+    .partner-option {
+        background: white;
+        padding: 10px;
+        border-radius: 10px;
+        text-align: center;
+        cursor: pointer;
+        border: 2px solid #ddd;
+        transition: all 0.2s;
+        touch-action: manipulation;
+    }
+
+    .partner-option:active {
+        transform: scale(0.95);
+    }
+
+    .partner-option.selected {
+        border-color: #FF69B4;
+        background: linear-gradient(135deg, #FFF0F5 0%, #FFE4E1 100%);
+        box-shadow: 0 4px 12px rgba(255, 105, 180, 0.4);
+    }
+
+    .partner-option .emoji {
+        font-size: 2em;
+        margin-bottom: 5px;
+    }
+
+    .partner-option .name {
+        font-size: 0.7em;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 2px;
+    }
+
+    .partner-option .code {
+        font-size: 0.6em;
+        color: #999;
+    }
+
+    .check-button {
+        display: block;
+        width: 100%;
+        margin: 20px 0;
+        padding: 16px;
+        font-size: 1.2em;
+        background: linear-gradient(135deg, #FF69B4, #FF1493, #C71585);
+        color: white;
+        border: none;
+        border-radius: 30px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.2s;
+        box-shadow: 0 4px 15px rgba(255, 20, 147, 0.4);
+        touch-action: manipulation;
+    }
+
+    .check-button:active:not(:disabled) {
+        transform: scale(0.98);
+    }
+
+    .check-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .result-section {
+        margin-top: 20px;
+    }
+
+    .result-card {
+        background: linear-gradient(135deg, #FFF5F5 0%, #FFE5E5 100%);
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        border: 2px solid #FFB6D9;
+        animation: fadeIn 0.4s ease-in;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .result-header {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .type-pair {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .type-card {
+        background: white;
+        padding: 15px 20px;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        text-align: center;
+        flex: 1;
+        max-width: 140px;
+    }
+
+    .type-card-emoji {
+        font-size: 2.5em;
+        margin-bottom: 8px;
+    }
+
+    .type-card-name {
+        font-size: 1em;
+        font-weight: bold;
+        background: linear-gradient(135deg, #FF69B4, #FF1493);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 3px;
+    }
+
+    .type-card-label {
+        font-size: 0.7em;
+        color: #999;
+    }
+
+    .vs-icon {
+        font-size: 2em;
+        background: linear-gradient(135deg, #FF69B4, #FF1493);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: bold;
+    }
+
+    .compatibility-badge {
+        text-align: center;
+        margin: 20px 0;
+    }
+
+    .compatibility-type {
+        display: inline-block;
+        padding: 12px 30px;
+        border-radius: 30px;
+        font-size: 1.2em;
+        font-weight: bold;
+        margin-bottom: 12px;
+    }
+
+    .type-best {
+        background: linear-gradient(135deg, #FFD700, #FFA500);
+        color: white;
+        box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+    }
+
+    .type-good {
+        background: linear-gradient(135deg, #FF69B4, #FF1493);
+        color: white;
+        box-shadow: 0 4px 15px rgba(255, 105, 180, 0.4);
+    }
+
+    .type-challenge {
+        background: linear-gradient(135deg, #9370DB, #8A2BE2);
+        color: white;
+        box-shadow: 0 4px 15px rgba(147, 112, 219, 0.4);
+    }
+
+    .compatibility-score {
+        font-size: 1.5em;
+        font-weight: bold;
+        color: #FF1493;
+        margin: 10px 0;
+    }
+
+    .relationship-info {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        margin: 15px 0;
+    }
+
+    .relationship-info h3 {
+        background: linear-gradient(135deg, #FF69B4, #FF1493);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 12px;
+        font-size: 1.1em;
+    }
+
+    .relationship-info p {
+        color: #555;
+        line-height: 1.7;
+        font-size: 0.9em;
+    }
+
+    .detail-box {
+        background: white;
+        padding: 15px;
+        border-radius: 12px;
+        border-left: 4px solid;
+        margin-bottom: 12px;
+    }
+
+    .pros-box {
+        border-color: #4CAF50;
+    }
+
+    .pros-box h4 {
+        color: #4CAF50;
+        margin-bottom: 10px;
+        font-size: 1em;
+    }
+
+    .cons-box {
+        border-color: #FF9800;
+    }
+
+    .cons-box h4 {
+        color: #FF9800;
+        margin-bottom: 10px;
+        font-size: 1em;
+    }
+
+    .detail-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .detail-list li {
+        padding: 6px 0;
+        color: #555;
+        line-height: 1.5;
+        font-size: 0.85em;
+    }
+
+    .pros-box li:before {
+        content: "✓ ";
+        color: #4CAF50;
+        font-weight: bold;
+        font-size: 1.1em;
+        margin-right: 3px;
+    }
+
+    .cons-box li:before {
+        content: "⚠ ";
+        color: #FF9800;
+        font-weight: bold;
+        font-size: 1.1em;
+        margin-right: 3px;
+    }
+
+    .advice-box {
+        background: linear-gradient(135deg, #FF69B4, #FF1493);
+        color: white;
+        padding: 20px;
+        border-radius: 12px;
+        margin-top: 15px;
+    }
+
+    .advice-box h4 {
+        margin-bottom: 12px;
+        font-size: 1.1em;
+    }
+
+    .advice-box p {
+        line-height: 1.7;
+        font-size: 0.9em;
+    }
+
+    .share-button {
+        display: block;
+        width: 100%;
+        margin: 15px 0;
+        padding: 14px;
+        font-size: 1.1em;
+        background: #00B900;
+        color: white;
+        border: none;
+        border-radius: 30px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.2s;
+        touch-action: manipulation;
+    }
+
+    .share-button:active {
+        transform: scale(0.98);
+    }
+
+    .reset-button {
+        display: block;
+        width: 100%;
+        margin: 10px 0;
+        padding: 12px;
+        font-size: 1em;
+        background: white;
+        color: #FF1493;
+        border: 2px solid #FF1493;
+        border-radius: 30px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.2s;
+        touch-action: manipulation;
+    }
+
+    .reset-button:active {
+        transform: scale(0.98);
+    }
+
+    @media (max-width: 400px) {
+        .all-monsters-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .love-monster-buttons {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="container">
+        <h1>💕 ラブタイプ診断 💕</h1>
+        <p class="subtitle">相性チェック</p>
+
+```
+    <div class="info-box">
+        <p>🔥 恋愛モンスタータイプの相性診断</p>
+    </div>
+
+    <div class="selector-box">
+        <h2>🔥 あなたのタイプ</h2>
+        <p class="selector-label">恋愛モンスタータイプを選択</p>
+        <div class="love-monster-buttons">
+            <div class="monster-btn" onclick="selectLoveMonster('dekiai')">
+                <div class="monster-emoji">🔥</div>
+                <div class="monster-name">溺愛</div>
+                <div class="monster-desc">情熱的</div>
+            </div>
+            <div class="monster-btn" onclick="selectLoveMonster('miwaku')">
+                <div class="monster-emoji">✨</div>
+                <div class="monster-name">魅惑</div>
+                <div class="monster-desc">魅力的</div>
+            </div>
+            <div class="monster-btn" onclick="selectLoveMonster('kenjitsu')">
+                <div class="monster-emoji">🛡️</div>
+                <div class="monster-name">堅実</div>
+                <div class="monster-desc">真面目</div>
+            </div>
+            <div class="monster-btn" onclick="selectLoveMonster('jiritsu')">
+                <div class="monster-emoji">🌟</div>
+                <div class="monster-name">自立</div>
+                <div class="monster-desc">大人</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="selector-box">
+        <h2>💖 相手のタイプ</h2>
+        <p class="selector-label">相手のタイプを選択</p>
+        <div class="all-monsters-grid" id="partnerGrid"></div>
+    </div>
+
+    <button class="check-button" onclick="checkCompatibility()" id="checkButton">
+        相性をチェック! 💘
+    </button>
+
+    <div id="result" class="result-section"></div>
+</div>
+
+<script>
+    const loveMonsterTypes = {
+        'dekiai': { name: '溺愛タイプ', emoji: '🔥', description: '情熱的' },
+        'miwaku': { name: '魅惑タイプ', emoji: '✨', description: '魅力的' },
+        'kenjitsu': { name: '堅実タイプ', emoji: '🛡️', description: '真面目' },
+        'jiritsu': { name: '自立タイプ', emoji: '🌟', description: '大人' }
+    };
+
+    const allMonsters = {
+        'FCPO': { name: '恋愛モンスター', emoji: '🔥' },
+        'FCPE': { name: '忠犬ハチ公', emoji: '🐕' },
+        'FCRO': { name: 'ロマンスマジシャン', emoji: '🎩' },
+        'FCRE': { name: 'ちゃっかりうさぎ', emoji: '🐰' },
+        'FAPO': { name: 'デビル天使', emoji: '😈' },
+        'FAPE': { name: '最後の恋人', emoji: '💫' },
+        'FARO': { name: '不思議生命体', emoji: '👽' },
+        'FARE': { name: '敏腕マネージャー', emoji: '💼' },
+        'LCPO': { name: '主役体質', emoji: '👑' },
+        'LCPE': { name: 'ツンデレヤンキー', emoji: '😤' },
+        'LCRO': { name: 'ボス猫', emoji: '🐱' },
+        'LCRE': { name: '隠れベイビー', emoji: '👶' },
+        'LAPO': { name: 'パーフェクトカメレオン', emoji: '🦎' },
+        'LAPE': { name: 'キャプテンライオン', emoji: '🦁' },
+        'LARO': { name: '憧れの先輩', emoji: '✨' },
+        'LARE': { name: 'カリスマバランサー', emoji: '⚖️' }
+    };
+
+    const typeGroupMapping = {
+        'dekiai': 'FC',
+        'miwaku': 'FA',
+        'kenjitsu': 'LC',
+        'jiritsu': 'LA'
+    };
+
+    const compatibilityTable = {
+        'FC-FC': 'challenge', 'FC-FA': 'good', 'FC-LC': 'good', 'FC-LA': 'best',
+        'FA-FC': 'good', 'FA-FA': 'challenge', 'FA-LC': 'best', 'FA-LA': 'good',
+        'LC-FC': 'good', 'LC-FA': 'best', 'LC-LC': 'challenge', 'LC-LA': 'best',
+        'LA-FC': 'best', 'LA-FA': 'good', 'LA-LC': 'best', 'LA-LA': 'good'
+    };
+
+    let selectedLoveMonster = null;
+    let selectedPartner = null;
+
+    window.onload = function() {
+        initPartnerGrid();
+    };
+
+    function initPartnerGrid() {
+        const grid = document.getElementById('partnerGrid');
+        for (const [code, data] of Object.entries(allMonsters)) {
+            const option = document.createElement('div');
+            option.className = 'partner-option';
+            option.onclick = () => selectPartner(code);
+            option.innerHTML = `
+                <div class="emoji">${data.emoji}</div>
+                <div class="name">${data.name}</div>
+                <div class="code">${code}</div>
+            `;
+            option.dataset.code = code;
+            grid.appendChild(option);
+        }
+    }
+
+    function selectLoveMonster(type) {
+        document.querySelectorAll('.monster-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.currentTarget.classList.add('active');
+        selectedLoveMonster = type;
+        updateButtonState();
+    }
+
+    function selectPartner(code) {
+        document.querySelectorAll('.partner-option').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+        const option = document.querySelector(`[data-code="${code}"]`);
+        option.classList.add('selected');
+        selectedPartner = code;
+        updateButtonState();
+    }
+
+    function updateButtonState() {
+        const button = document.getElementById('checkButton');
+        button.disabled = !(selectedLoveMonster && selectedPartner);
+    }
+
+    function getCompatibilityType(loveMonsterType, partnerCode) {
+        const loveMonsterGroup = typeGroupMapping[loveMonsterType];
+        const partnerGroup = partnerCode.substring(0, 2);
+        const key1 = `${loveMonsterGroup}-${partnerGroup}`;
+        const key2 = `${partnerGroup}-${loveMonsterGroup}`;
+        return compatibilityTable[key1] || compatibilityTable[key2] || 'good';
+    }
+
+    function getCompatibilityData(loveMonsterType, partnerCode, type) {
+        const loveMonster = loveMonsterTypes[loveMonsterType];
+        const partner = allMonsters[partnerCode];
+
+        const compatData = {
+            'best': {
+                label: '最高の相性 ❤️',
+                score: '95点',
+                title: `${loveMonster.name}と${partner.name}は最高!`,
+                description: `お互いの長所を最大限に引き出し合える理想的な関係です。自然体でいられる安心感と刺激が両立した、長期的に安定する素敵な関係を築けます。`,
+                pros: ['価値観が自然と一致', '安心感がある', '刺激と安定の両立', '長続きしやすい'],
+                cons: ['危機感が薄れることも', 'マンネリ化に注意', '比較しないこと', '感謝を忘れずに'],
+                advice: `最高の相性だからこそ、相手への感謝を忘れずに。定期的にサプライズや新しい体験を取り入れて、さらに深い絆を育みましょう。`
+            },
+            'good': {
+                label: '良い相性 💕',
+                score: '80点',
+                title: `${loveMonster.name}と${partner.name}はバランス良好`,
+                description: `お互いを補完し合える良好な関係。違いを楽しみながら、新しい発見があり、共に成長し合えます。`,
+                pros: ['自然に補完できる', '新しい発見が多い', '成長し合える', '適度な刺激'],
+                cons: ['価値観の違いに注意', 'コミュニケーション重要', '理解に時間がかかる', '努力が必要'],
+                advice: `違いを豊かさとして捉えましょう。会話を大切にし、相手の視点を理解する努力で、より深い絆が生まれます。`
+            },
+            'challenge': {
+                label: 'チャレンジング 💜',
+                score: '65点',
+                title: `${loveMonster.name}と${partner.name}は工夫が必要`,
+                description: `似た傾向を持つため、バランスを取る工夫が必要です。意識的に役割分担し、お互いの強みを活かしましょう。`,
+                pros: ['深く理解できる', '共感し合える', '似た価値観', '安心感がある'],
+                cons: ['衝突しやすい', 'リードしづらい', '同じ弱点', '成長しにくい'],
+                advice: `似ているからこそ役割分担を。一方が甘える時はもう一方がしっかりする工夫が大切です。`
+            }
+        };
+
+        return compatData[type];
+    }
+
+    function checkCompatibility() {
+        if (!selectedLoveMonster || !selectedPartner) {
+            alert('両方のタイプを選択してください!');
+            return;
+        }
+
+        const compatType = getCompatibilityType(selectedLoveMonster, selectedPartner);
+        const compatData = getCompatibilityData(selectedLoveMonster, selectedPartner, compatType);
+        displayResult(selectedLoveMonster, selectedPartner, compatType, compatData);
+    }
+
+    function displayResult(loveMonsterType, partnerCode, compatType, compatData) {
+        const typeClasses = { 'best': 'type-best', 'good': 'type-good', 'challenge': 'type-challenge' };
+        const loveMonster = loveMonsterTypes[loveMonsterType];
+        const partner = allMonsters[partnerCode];
+
+        const resultHTML = `
+            <div class="result-card">
+                <div class="result-header">
+                    <div class="type-pair">
+                        <div class="type-card">
+                            <div class="type-card-emoji">${loveMonster.emoji}</div>
+                            <div class="type-card-name">${loveMonster.name}</div>
+                            <div class="type-card-label">あなた</div>
+                        </div>
+                        <div class="vs-icon">×</div>
+                        <div class="type-card">
+                            <div class="type-card-emoji">${partner.emoji}</div>
+                            <div class="type-card-name">${partner.name}</div>
+                            <div class="type-card-label">相手</div>
+                        </div>
+                    </div>
+                    
+                    <div class="compatibility-badge">
+                        <div class="compatibility-type ${typeClasses[compatType]}">
+                            ${compatData.label}
+                        </div>
+                        <div class="compatibility-score">相性: ${compatData.score}</div>
+                    </div>
+                </div>
+
+                <div class="relationship-info">
+                    <h3>🎭 ${compatData.title}</h3>
+                    <p>${compatData.description}</p>
+                </div>
+
+                <div class="detail-box pros-box">
+                    <h4>✨ いいところ</h4>
+                    <ul class="detail-list">
+                        ${compatData.pros.map(pro => `<li>${pro}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="detail-box cons-box">
+                    <h4>⚠️ 注意点</h4>
+                    <ul class="detail-list">
+                        ${compatData.cons.map(con => `<li>${con}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="advice-box">
+                    <h4>💡 アドバイス</h4>
+                    <p>${compatData.advice}</p>
+                </div>
+
+                <button class="share-button" onclick="shareResult()">
+                    友達にシェアする 📤
+                </button>
+                
+                <button class="reset-button" onclick="resetDiagnosis()">
+                    もう一度診断する 🔄
+                </button>
+            </div>
+        `;
+
+        document.getElementById('result').innerHTML = resultHTML;
+        document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function shareResult() {
+        const loveMonster = loveMonsterTypes[selectedLoveMonster];
+        const partner = allMonsters[selectedPartner];
+        
+        // このURLを実際のアプリのURLに変更してください
+        const appUrl = window.location.href.split('?')[0];
+        
+        // LINE公式アカウントのURLを設定（必要に応じて変更）
+        // const lineOfficialUrl = 'https://line.me/R/ti/p/@あなたのLINE ID';
+        
+        const message = `【ラブタイプ診断】\n${loveMonster.emoji}${loveMonster.name} × ${partner.emoji}${partner.name}\nの相性をチェックしました!\n\nあなたも診断してみよう💕\n${appUrl}`;
+
+        // LINEで直接送信する方法（スマホのLINEアプリが開きます）
+        const lineShareUrl = `https://line.me/R/share?text=${encodeURIComponent(message)}`;
+        
+        // オプション表示
+        showShareOptions(message, lineShareUrl);
+    }
+    
+    function showShareOptions(message, lineShareUrl) {
+        const optionsHTML = `
+            <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 1000; display: flex; align-items: center; justify-content: center;" onclick="closeShareOptions(event)">
+                <div style="background: white; border-radius: 20px; padding: 30px; max-width: 90%; width: 400px;" onclick="event.stopPropagation()">
+                    <h3 style="text-align: center; margin-bottom: 20px; color: #FF1493;">シェア方法を選択</h3>
+                    
+                    <button onclick="shareToLine('${lineShareUrl}')" style="width: 100%; padding: 15px; margin: 10px 0; background: #00B900; color: white; border: none; border-radius: 10px; font-size: 1.1em; font-weight: bold; cursor: pointer;">
+                        LINEで送る 💬
+                    </button>
+                    
+                    <button onclick="shareGeneral('${encodeURIComponent(message)}')" style="width: 100%; padding: 15px; margin: 10px 0; background: linear-gradient(135deg, #FF69B4, #FF1493); color: white; border: none; border-radius: 10px; font-size: 1.1em; font-weight: bold; cursor: pointer;">
+                        その他のアプリで送る 📤
+                    </button>
+                    
+                    <button onclick="copyMessage('${message.replace(/'/g, "\\'")}')" style="width: 100%; padding: 15px; margin: 10px 0; background: white; color: #FF1493; border: 2px solid #FF1493; border-radius: 10px; font-size: 1.1em; font-weight: bold; cursor: pointer;">
+                        メッセージをコピー 📋
+                    </button>
+                    
+                    <button onclick="closeShareOptions()" style="width: 100%; padding: 12px; margin: 15px 0 0 0; background: #f0f0f0; color: #666; border: none; border-radius: 10px; font-size: 1em; cursor: pointer;">
+                        キャンセル
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        const optionsDiv = document.createElement('div');
+        optionsDiv.id = 'shareOptions';
+        optionsDiv.innerHTML = optionsHTML;
+        document.body.appendChild(optionsDiv);
+    }
+    
+    function shareToLine(lineShareUrl) {
+        window.open(lineShareUrl, '_blank');
+        closeShareOptions();
+    }
+    
+    function shareGeneral(encodedMessage) {
+        const message = decodeURIComponent(encodedMessage);
+        if (navigator.share) {
+            navigator.share({
+                title: 'ラブタイプ診断',
+                text: message
+            }).catch(err => console.log('シェアキャンセル'));
+        } else {
+            copyMessage(message);
+        }
+        closeShareOptions();
+    }
+    
+    function copyMessage(message) {
+        const textArea = document.createElement('textarea');
+        textArea.value = message;
+        textArea.style.position = 'fixed';
+        textArea.style.opacity = '0';
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        alert('メッセージをコピーしました!\nLINEなどに貼り付けて送信してください📤');
+        closeShareOptions();
+    }
+    
+    function closeShareOptions(event) {
+        if (event && event.target !== event.currentTarget) return;
+        const optionsDiv = document.getElementById('shareOptions');
+        if (optionsDiv) {
+            optionsDiv.remove();
+        }
+    }
+
+    function resetDiagnosis() {
+        document.querySelectorAll('.monster-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.partner-option').forEach(opt => opt.classList.remove('selected'));
+        selectedLoveMonster = null;
+        selectedPartner = null;
+        document.getElementById('result').innerHTML = '';
+        document.getElementById('checkButton').disabled = true;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+```
+
+</body>
+</html>
